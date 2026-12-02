@@ -1,4 +1,17 @@
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
 const otpStore = new Map(); // mobile -> { otp, expiresAt }
+
+app.get("/", (req, res) => {
+  res.json({ ok: true, service: "royal66-payment-server" });
+});
 
 app.post("/api/auth/send-otp", async (req, res) => {
   try {
@@ -57,4 +70,8 @@ app.post("/api/auth/verify-otp", (req, res) => {
   const token = `r66_${Buffer.from(`${mobile}:${Date.now()}`).toString("base64")}`;
 
   return res.json({ ok: true, mobile, token });
+});
+
+app.listen(PORT, () => {
+  console.log(`ROYAL66 payment server running on port ${PORT}`);
 });
